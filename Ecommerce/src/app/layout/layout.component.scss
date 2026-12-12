@@ -1,0 +1,10 @@
+.toolbar-spacer {
+    flex: 1 1 auto;
+}
+
+
+.page-container {
+    min-height: calc(100vh - 64px);
+    padding: 32px 20px;
+    box-sizing: border-box;
+}

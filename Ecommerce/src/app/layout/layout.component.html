@@ -1,0 +1,33 @@
+<mat-toolbar>
+    <span> Mi Tienda </span>
+
+    <span class="toolbar-spacer"></span>
+
+    <a mat-button routerLink="/">
+        <mat-icon>home</mat-icon>
+        <span>Home</span>
+    </a>
+
+    <a mat-button routerLink="/cart">
+        <mat-icon
+            matBadgeColor="warn" [matBadge]="cartService.totalItems()"
+            [matBadgeHidden]="cartService.totalItems() === 0">
+            shopping_cart
+        </mat-icon>
+        <span>Carrito</span>
+    </a>
+    <a mat-button routerLink="/purchase">
+        <mat-icon>shopping_bag</mat-icon>
+        <span>Compras</span>
+    </a>
+
+
+</mat-toolbar>
+
+
+<main class="page-container">
+
+    <router-outlet></router-outlet>
+
+</main>
+

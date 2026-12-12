@@ -1,0 +1,38 @@
+@Ecommerce.WebApi_HostAddress = http://localhost:5109
+
+GET {{Ecommerce.WebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+GET {{Ecommerce.WebApi_HostAddress}}/api/category/getAll
+
+###
+
+POST {{Ecommerce.WebApi_HostAddress}}/api/product/create
+
+###
+
+GET {{Ecommerce.WebApi_HostAddress}}/api/product/getAll
+
+###
+
+POST {{Ecommerce.WebApi_HostAddress}}/api/order/create
+Content-Type: application/json
+
+# {
+#   "totalAmount": 2500,
+#   "details": [
+#     {
+#       "productId": 1,
+#       "quantity": 10,
+#       "unitPrice": 2500
+#     }
+#   ]
+# }
+
+###
+
+GET {{Ecommerce.WebApi_HostAddress}}/api/order/getAll
+
+###

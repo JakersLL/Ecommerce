@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+appsettings.Development.json
+appsettings.Production.json
+
+# Base de datos
+*.mdf
+*.ldf
+*.bak
+
+# Angular
+node_modules/
+dist/
+.angular/
+
+# Otros
+.idea/
+.vscode/
+*.log
