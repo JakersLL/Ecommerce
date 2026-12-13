@@ -1,6 +1,7 @@
-﻿using Ecommerce.WebApi.Data;
+using Ecommerce.WebApi.Data;
 using Ecommerce.WebApi.Dtos;
 using Ecommerce.WebApi.Entities;
+using Ecommerce.WebApi.Middleware;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ecommerce.WebApi.Business
@@ -22,9 +23,30 @@ namespace Ecommerce.WebApi.Business
             Directory.CreateDirectory(uploadsFolder);
         }   
 
+        private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".webp"];
+        private const long MaxImageBytes = 5 * 1024 * 1024; // 5 MB
+
         public async Task<int> Create(CreateProductRequest req)
         {
-            string extension = Path.GetExtension(req.image.FileName);
+            var name = (req.name ?? "").Trim();
+            if (name.Length < 2 || name.Length > 150)
+                throw new BusinessException("El nombre debe tener entre 2 y 150 caracteres.");
+            if (req.price <= 0)
+                throw new BusinessException("El precio debe ser mayor a cero.");
+            if (req.stockQuantity < 0)
+                throw new BusinessException("La cantidad no puede ser negativa.");
+            if (!await _db.Categories.AnyAsync(c => c.CategoryId == req.categoryId))
+                throw new BusinessException("La categoría no existe.");
+
+            if (req.image is null || req.image.Length == 0)
+                throw new BusinessException("Debes seleccionar una imagen.");
+            if (req.image.Length > MaxImageBytes)
+                throw new BusinessException("La imagen no puede superar 5 MB.");
+
+            string extension = Path.GetExtension(req.image.FileName).ToLowerInvariant();
+            if (!AllowedExtensions.Contains(extension))
+                throw new BusinessException("Formato de imagen no permitido. Usa JPG, PNG o WEBP.");
+
             string fileName = $"{Guid.NewGuid()}{extension}";
             string filePath = Path.Combine(uploadsFolder, fileName);
 
@@ -36,7 +58,7 @@ namespace Ecommerce.WebApi.Business
             var eProduct = new Product
             {
                 CategoryId = req.categoryId,
-                Name = req.name,
+                Name = name,
                 Price = req.price,
                 StockQuantity = req.stockQuantity,
                 Image = fileName
@@ -51,8 +73,12 @@ namespace Ecommerce.WebApi.Business
         {
             var query = _db.Products.AsNoTracking();
 
-            if(categoryId != "0")
-                query = query.Where(p => p.CategoryId == int.Parse(categoryId));
+            if (categoryId != "0")
+            {
+                if (!int.TryParse(categoryId, out var catId))
+                    throw new BusinessException("Categoría inválida.");
+                query = query.Where(p => p.CategoryId == catId);
+            }
                 
             var products = await query
                 .OrderByDescending(p => p.CreatedAt)

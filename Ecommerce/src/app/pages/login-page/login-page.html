@@ -1,0 +1,51 @@
+<div class="auth-page">
+
+    <mat-card class="auth-card">
+
+        <mat-card-header>
+            <mat-card-title>
+                <mat-icon class="auth-card__icon">account_circle</mat-icon>
+                Iniciar sesión
+            </mat-card-title>
+            <mat-card-subtitle>Ingresa a tu cuenta para realizar compras y consultar tus pedidos.</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+            <form class="auth-form" novalidate (submit)="onSubmit($event)">
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Correo electrónico</mat-label>
+                    <mat-icon matPrefix>email</mat-icon>
+                    <input matInput type="email" autocomplete="email" [formField]="loginForm.email">
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Contraseña</mat-label>
+                    <mat-icon matPrefix>lock</mat-icon>
+                    <input matInput [type]="hidePassword() ? 'password' : 'text'" autocomplete="current-password"
+                        [formField]="loginForm.password">
+                    <button mat-icon-button matSuffix type="button" aria-label="Mostrar u ocultar contraseña"
+                        (click)="hidePassword.set(!hidePassword())">
+                        <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+                    </button>
+                </mat-form-field>
+
+                @if (errorMessage()) {
+                <p class="auth-error" role="alert">{{ errorMessage() }}</p>
+                }
+
+                <button mat-flat-button type="submit" class="auth-submit" [disabled]="loading()">
+                    <mat-icon>login</mat-icon>
+                    {{ loading() ? 'Ingresando...' : 'Iniciar sesión' }}
+                </button>
+            </form>
+        </mat-card-content>
+
+        <mat-card-actions class="auth-footer">
+            <span>¿No tienes una cuenta?</span>
+            <a routerLink="/register">Regístrate aquí</a>
+        </mat-card-actions>
+
+    </mat-card>
+
+</div>

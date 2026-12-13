@@ -1,0 +1,61 @@
+@use "@angular/material" as mat;
+
+:host {
+    @include mat.form-field-overrides((container-height: 40px,
+            outlined-container-shape: var(--mat-sys-corner-small),
+            container-vertical-padding: 8px,
+        ));
+
+    @include mat.button-overrides((filled-horizontal-padding: 15px,
+            filled-container-shape: var(--mat-sys-corner-small),
+        ));
+}
+
+.auth-page {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 8px 8px 0;
+}
+
+.auth-card__icon {
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.auth-error {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    color: #b3261e;
+    background: #fdecea;
+    font-size: 14px;
+}
+
+.auth-submit {
+    width: 100%;
+}
+
+.auth-footer {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 16px;
+    font-size: 14px;
+
+    a {
+        font-weight: 600;
+    }
+}

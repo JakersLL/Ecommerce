@@ -3,8 +3,8 @@
     <div class="purchases-header">
 
         <div>
-            <h1>Mis compras</h1>
-            <p>Consulta el historial de tus pedidos</p>
+            <h1>{{ auth.isAdmin() ? 'Ventas' : 'Mis compras' }}</h1>
+            <p>{{ auth.isAdmin() ? 'Consulta todas las órdenes realizadas' : 'Consulta el historial de tus pedidos' }}</p>
         </div>
 
         <mat-icon class="purchases-header__icon">
@@ -23,6 +23,9 @@
                 <mat-panel-title class="purchase-panel__title">
                     <mat-icon> shopping_cart </mat-icon>
                     <span>  Orden # {{order.orderId}}</span>
+                    @if (auth.isAdmin()) {
+                    <span class="purchase-panel__customer"> · {{order.customerName}}</span>
+                    }
                 </mat-panel-title>
 
                 <mat-panel-description class="purchase-panel__description">

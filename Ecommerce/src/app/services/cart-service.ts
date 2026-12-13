@@ -19,7 +19,7 @@ export class CartService {
             if (existingProduct)
               return  this.cartItems().map((item) => 
                 item.productId === product.productId ?
-            {...item, quiantity: item.quantity + 1} : item);
+            {...item, quantity: item.quantity + 1} : item);
 
             return [...items, product]
 

@@ -4,9 +4,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../services/cart-service';
 import { OrderService } from '../../services/order-service';
+import { AuthService } from '../../services/auth-service';
+import { getErrorMessage } from '../../utils/http-error';
 import { CreateOrderRequest } from '../../interfaces/ordert-dtos';
 
 import Swal from 'sweetalert2';
@@ -21,6 +23,8 @@ export class CartPage {
 
   protected cartService = inject(CartService);
   private orderService = inject(OrderService);
+  private auth = inject(AuthService);
+  private router = inject(Router);
 
   protected total = computed(() => 
     this.cartService.getItems().reduce(
@@ -43,13 +47,25 @@ export class CartPage {
   }
 
   protected finishPurchase(): void {
+    if (this.cartService.getItems().length === 0) return;
+
+    // Para comprar hay que iniciar sesión; el carrito se conserva y se vuelve aquí.
+    if (!this.auth.isLoggedIn()) {
+      Swal.fire({
+        title: 'Inicia sesión para comprar',
+        text: 'Tu carrito se conservará.',
+        icon: 'info',
+        confirmButtonText: 'Ir a iniciar sesión',
+      }).then(() => this.router.navigate(['/login'], { queryParams: { returnUrl: '/cart' } }));
+      return;
+    }
+
+    // El servidor calcula precios y total; solo enviamos producto y cantidad.
     const req: CreateOrderRequest = {
-      totalAmount: this.total(),
       details: this.cartService.getItems()
         .map((item) => ({
         productId: item.productId,
-        quantity: item.quantity,
-        unitPrice: item.price
+        quantity: item.quantity
       }))
     }
     this.orderService.create(req).subscribe({
@@ -61,9 +77,11 @@ export class CartPage {
       });
       this.cartService.cleanItems()
     },
-      error: (e) => console.log(e.error)
+      error: (e) => Swal.fire({
+        title: 'No se pudo completar la compra',
+        text: getErrorMessage(e),
+        icon: 'error'
+      })
     });
-  
-
   }
 }

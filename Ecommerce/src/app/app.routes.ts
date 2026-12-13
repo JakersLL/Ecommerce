@@ -4,6 +4,9 @@ import { ProductListPage } from './pages/product-list-page/product-list-page';
 import { CartPage } from './pages/cart-page/cart-page';
 import { PurchasePage } from './pages/purchase-page/purchase-page';
 import { NewProductPage } from './pages/new-product-page/new-product-page';
+import { LoginPage } from './pages/login-page/login-page';
+import { RegisterPage } from './pages/register-page/register-page';
+import { adminGuard, authGuard } from './guards/auth.guard';
 
 
 export const routes: Routes = [
@@ -12,8 +15,11 @@ export const routes: Routes = [
         children:[
             {path: '',component:ProductListPage,},
             {path: 'cart',component:CartPage,},
-            {path: 'purchase',component:PurchasePage,},
-            {path: 'newproduct',component:NewProductPage,},
+            {path: 'login',component:LoginPage,},
+            {path: 'register',component:RegisterPage,},
+            {path: 'purchase',component:PurchasePage, canActivate:[authGuard],},
+            {path: 'newproduct',component:NewProductPage, canActivate:[adminGuard],},
+            {path: '**', redirectTo: ''},
         ]
     }
 

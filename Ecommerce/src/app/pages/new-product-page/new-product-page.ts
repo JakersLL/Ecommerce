@@ -11,6 +11,7 @@ import { GetCategoryResponse } from '../../interfaces/caterory-dtos';
 import { CategoryService } from '../../services/category-service';
 import { ProductService } from '../../services/product-service';
 import { CreateProductRequest } from '../../interfaces/product-dtos';
+import { getErrorMessage } from '../../utils/http-error';
 
 @Component({
   imports: [MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatSelectModule, FormField],
@@ -76,7 +77,11 @@ export class NewProductPage {
         })
         this.cleanForm();
       },
-      error: (e) => console.log(e.error)
+      error: (e) => this._snackbar.open(getErrorMessage(e), 'ok', {
+        horizontalPosition: 'right',
+        verticalPosition: 'top',
+        duration: 4000
+      })
     });
   }
 

@@ -1,6 +1,5 @@
-import { Service } from '@angular/core';
-import { environment } from '../../environments/environment.development';
-import { inject } from '@angular/core/primitives/di';
+import { inject, Service } from '@angular/core';
+import { environment } from '../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { CreateProductRequest, GetProductResponse, ReturnProductRequest } from '../interfaces/product-dtos';
 import { Observable } from 'rxjs';

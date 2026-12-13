@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../environments/environment';
 import { CreateOrderRequest, GetOrderResponse } from '../interfaces/ordert-dtos';
 import { Observable } from 'rxjs';
 

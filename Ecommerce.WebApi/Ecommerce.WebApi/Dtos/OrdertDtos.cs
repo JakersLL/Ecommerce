@@ -1,15 +1,15 @@
-﻿namespace Ecommerce.WebApi.Dtos
+namespace Ecommerce.WebApi.Dtos
 {
     #region request
+    // El total y los precios los calcula el servidor a partir de la base de datos:
+    // el cliente solo indica qué productos y cuántas unidades.
     public record CreateOrderRequest(
-        decimal totalAmount,
         IEnumerable<CreateOrderDetailRequest> details
         );
 
     public record CreateOrderDetailRequest(
         int productId,
-        int quantity,
-        decimal unitPrice
+        int quantity
         );
 
     #endregion
@@ -19,6 +19,7 @@
         int orderId,
         string date,
         decimal totalAmount,
+        string customerName,
         IEnumerable<GetOrderDetailResponse> details
         );
 
