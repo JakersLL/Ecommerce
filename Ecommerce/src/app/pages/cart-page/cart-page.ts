@@ -6,15 +6,13 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../services/cart-service';
-import { OrderService } from '../../services/order-service';
 import { AuthService } from '../../services/auth-service';
-import { getErrorMessage } from '../../utils/http-error';
-import { CreateOrderRequest } from '../../interfaces/ordert-dtos';
+import { WhatsappButtonComponent } from '../../components/whatsapp-button/whatsapp-button.component';
 
 import Swal from 'sweetalert2';
 
 @Component({
-  imports: [MatCardModule, MatButtonModule, MatIconModule, MatDividerModule,RouterLink, DecimalPipe,],
+  imports: [MatCardModule, MatButtonModule, MatIconModule, MatDividerModule,RouterLink, DecimalPipe, WhatsappButtonComponent],
   selector: 'app-cart-page',
   styleUrl: './cart-page.scss',
   templateUrl: './cart-page.html',
@@ -22,7 +20,6 @@ import Swal from 'sweetalert2';
 export class CartPage {
 
   protected cartService = inject(CartService);
-  private orderService = inject(OrderService);
   private auth = inject(AuthService);
   private router = inject(Router);
 
@@ -32,6 +29,14 @@ export class CartPage {
     )
   )
     
+  // Mensaje de WhatsApp con el contenido del carrito, para que el negocio sepa de qué pedido se habla.
+  protected whatsappMessage = computed(() => {
+    const items = this.cartService.getItems();
+    if (items.length === 0) return 'Hola, quiero información sobre sus productos';
+    const list = items.map((i) => `${i.quantity} x ${i.name}`).join(', ');
+    return `Hola, tengo una consulta sobre mi pedido: ${list}`;
+  })
+
   protected subtotal = computed(() => this.total() / 1.19)
 
   protected taxes = computed(() => this.total() - this.subtotal())
@@ -49,39 +54,17 @@ export class CartPage {
   protected finishPurchase(): void {
     if (this.cartService.getItems().length === 0) return;
 
-    // Para comprar hay que iniciar sesión; el carrito se conserva y se vuelve aquí.
+    // Para comprar hay que iniciar sesión; el carrito se conserva y se vuelve a "Finalizar compra".
     if (!this.auth.isLoggedIn()) {
       Swal.fire({
         title: 'Inicia sesión para comprar',
         text: 'Tu carrito se conservará.',
         icon: 'info',
         confirmButtonText: 'Ir a iniciar sesión',
-      }).then(() => this.router.navigate(['/login'], { queryParams: { returnUrl: '/cart' } }));
+      }).then(() => this.router.navigate(['/login'], { queryParams: { returnUrl: '/checkout' } }));
       return;
     }
 
-    // El servidor calcula precios y total; solo enviamos producto y cantidad.
-    const req: CreateOrderRequest = {
-      details: this.cartService.getItems()
-        .map((item) => ({
-        productId: item.productId,
-        quantity: item.quantity
-      }))
-    }
-    this.orderService.create(req).subscribe({
-      next: resp =>{
-        Swal.fire({
-          title: "Compra Realizada!",
-          text: `Numero de Orden: ${resp}`,
-          icon: "success"
-      });
-      this.cartService.cleanItems()
-    },
-      error: (e) => Swal.fire({
-        title: 'No se pudo completar la compra',
-        text: getErrorMessage(e),
-        icon: 'error'
-      })
-    });
+    this.router.navigate(['/checkout']);
   }
 }

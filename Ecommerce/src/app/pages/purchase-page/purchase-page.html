@@ -44,6 +44,18 @@
                 <div class="purchase-detail__header">
                     <h2>Detalle de la compra</h2>
                 </div>
+
+                <div class="purchase-delivery">
+                    <p><strong>Pago:</strong> {{ order.paymentMethod === 'ContraEntrega' ? 'Contra entrega (efectivo)' : order.paymentMethod }}
+                        · <strong>Estado:</strong> {{ order.status }}</p>
+                    @if (order.deliveryAddress) {
+                    <p><strong>Entrega para:</strong> {{ order.deliveryName }} · {{ order.deliveryPhone }}</p>
+                    <p><strong>Dirección:</strong> {{ order.deliveryAddress }}</p>
+                    @if (order.notes) {
+                    <p><strong>Observaciones:</strong> {{ order.notes }}</p>
+                    }
+                    }
+                </div>
 				
                 @for (product of order.details; track $index) {
                     <div class="purchase-product">

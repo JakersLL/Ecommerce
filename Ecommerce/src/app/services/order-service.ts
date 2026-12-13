@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { CreateOrderRequest, GetOrderResponse } from '../interfaces/ordert-dtos';
+import { CreateOrderRequest, CreateOrderResponse, GetOrderResponse } from '../interfaces/ordert-dtos';
 import { Observable } from 'rxjs';
 
 @Service()
@@ -10,8 +10,8 @@ export class OrderService {
     private endpoint = `${environment.apiUrl}/order`;
 
     
-    create(request:CreateOrderRequest): Observable<number> {
-            return this.http.post<number>(`${this.endpoint}/create`, request);
+    create(request:CreateOrderRequest): Observable<CreateOrderResponse> {
+            return this.http.post<CreateOrderResponse>(`${this.endpoint}/create`, request);
     
         }
         getAll(): Observable<GetOrderResponse[]> {

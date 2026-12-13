@@ -23,6 +23,7 @@ builder.Services.AddScoped<ProductBusiness>();
 builder.Services.AddScoped<OrderBusiness>();
 builder.Services.AddScoped<AuthBusiness>();
 builder.Services.AddSingleton<TokenService>();
+builder.Services.AddSingleton<EmailService>();
 
 /// ---- Autenticación JWT ----
 /// La clave NO va en el repositorio. Configúrala con:

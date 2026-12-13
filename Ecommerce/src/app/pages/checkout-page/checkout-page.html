@@ -1,0 +1,120 @@
+<div class="checkout-page">
+
+    <div class="checkout-top">
+        <a mat-stroked-button routerLink="/cart">
+            <mat-icon>arrow_back</mat-icon>
+            Volver al carrito
+        </a>
+    </div>
+
+    @if (cartService.getItems().length === 0) {
+    <div class="empty-checkout">
+        <mat-icon>shopping_cart</mat-icon>
+        <h2>Tu carrito está vacío</h2>
+        <a mat-flat-button routerLink="/">Continuar comprando</a>
+    </div>
+    } @else {
+
+    <h1>Finalizar compra</h1>
+    <p class="checkout-subtitle">Confirma tu pedido y elige el método de pago.</p>
+
+    <div class="checkout-layout">
+
+        <!-- Columna izquierda: pago y entrega -->
+        <form class="checkout-main" novalidate (submit)="onSubmit($event)">
+
+            <mat-card>
+                <mat-card-header>
+                    <mat-card-title><mat-icon class="title-icon">local_shipping</mat-icon> Método de pago</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                    <mat-radio-group class="payment-options" [value]="paymentMethod()">
+                        <mat-radio-button class="payment-option payment-option--selected" value="ContraEntrega"
+                            checked>
+                            <mat-icon>payments</mat-icon>
+                            Pago contra entrega
+                        </mat-radio-button>
+                    </mat-radio-group>
+                    <p class="payment-info">
+                        <mat-icon>info</mat-icon>
+                        Pagarás en efectivo cuando recibas tu pedido en la dirección de entrega.
+                    </p>
+                </mat-card-content>
+            </mat-card>
+
+            <mat-card>
+                <mat-card-header>
+                    <mat-card-title><mat-icon class="title-icon">place</mat-icon> Dirección de entrega</mat-card-title>
+                </mat-card-header>
+                <mat-card-content class="delivery-form">
+
+                    <mat-form-field appearance="outline">
+                        <mat-label>Nombre completo</mat-label>
+                        <input matInput autocomplete="name" [formField]="deliveryForm.name">
+                    </mat-form-field>
+
+                    <div class="form-row">
+                        <mat-form-field appearance="outline">
+                            <mat-label>Teléfono</mat-label>
+                            <input matInput type="tel" autocomplete="tel" [formField]="deliveryForm.phone">
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline">
+                            <mat-label>Dirección de entrega</mat-label>
+                            <input matInput autocomplete="street-address" [formField]="deliveryForm.address">
+                        </mat-form-field>
+                    </div>
+
+                    <mat-form-field appearance="outline">
+                        <mat-label>Observaciones (opcional)</mat-label>
+                        <textarea matInput rows="2" [formField]="deliveryForm.notes"></textarea>
+                    </mat-form-field>
+                </mat-card-content>
+            </mat-card>
+
+            @if (errorMessage()) {
+            <p class="checkout-error" role="alert">{{ errorMessage() }}</p>
+            }
+
+            <button mat-flat-button type="submit" class="confirm-button" [disabled]="loading()">
+                <mat-icon>shopping_cart_checkout</mat-icon>
+                {{ loading() ? 'Confirmando...' : 'Confirmar pedido (Pago contra entrega)' }}
+            </button>
+        </form>
+
+        <!-- Columna derecha: resumen -->
+        <aside class="checkout-summary">
+            <mat-card>
+                <mat-card-header>
+                    <mat-card-title>Resumen del pedido</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+
+                    @for (item of cartService.getItems(); track item.productId) {
+                    <div class="summary-item">
+                        <img [src]="item.image" [alt]="item.name">
+                        <div class="summary-item__info">
+                            <strong>{{ item.name }}</strong>
+                            <span>Cantidad: {{ item.quantity }}</span>
+                        </div>
+                        <strong>$ {{ item.price * item.quantity | number:'1.2-2' }}</strong>
+                    </div>
+                    }
+
+                    <div class="summary-line"><span>Subtotal</span><span>$ {{ subtotal() | number:'1.2-2' }}</span></div>
+                    <div class="summary-line"><span>Iva del (19%)</span><span>$ {{ taxes() | number:'1.2-2' }}</span>
+                    </div>
+                    <div class="summary-line summary-line--total"><strong>Total</strong><strong>$ {{ total() |
+                            number:'1.2-2' }}</strong></div>
+
+                    <p class="summary-note">
+                        <mat-icon>info</mat-icon>
+                        <span><strong>Importante:</strong> al confirmar tu pedido, este será procesado y se coordinará la
+                            entrega para que realices el pago en efectivo al recibirlo.</span>
+                    </p>
+                </mat-card-content>
+            </mat-card>
+        </aside>
+    </div>
+    }
+</div>

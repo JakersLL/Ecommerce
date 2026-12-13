@@ -8,10 +8,11 @@ import { ProductService } from '../../services/product-service';
 import { CartService } from '../../services/cart-service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
+import { WhatsappButtonComponent } from '../../components/whatsapp-button/whatsapp-button.component';
 
 
 @Component({
-  imports: [MatIconModule, MatListModule, ProductCardComponent],
+  imports: [MatIconModule, MatListModule, ProductCardComponent, WhatsappButtonComponent],
   selector: 'app-product-list-page',
   styleUrl: './product-list-page.scss',
   templateUrl: './product-list-page.html',

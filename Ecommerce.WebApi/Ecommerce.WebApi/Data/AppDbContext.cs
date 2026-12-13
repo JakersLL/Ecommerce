@@ -49,6 +49,13 @@ public partial class AppDbContext : DbContext
                 .HasColumnType("decimal(18, 2)")
                 .HasColumnName("totalAmount");
 
+            entity.Property(e => e.PaymentMethod).HasMaxLength(30);
+            entity.Property(e => e.Status).HasMaxLength(30);
+            entity.Property(e => e.DeliveryName).HasMaxLength(150);
+            entity.Property(e => e.DeliveryPhone).HasMaxLength(30);
+            entity.Property(e => e.DeliveryAddress).HasMaxLength(250);
+            entity.Property(e => e.Notes).HasMaxLength(500);
+
             entity.HasOne(d => d.User).WithMany(p => p.Orders)
                 .HasForeignKey(d => d.UserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)

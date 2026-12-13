@@ -2,6 +2,7 @@ using Ecommerce.WebApi.Data;
 using Ecommerce.WebApi.Dtos;
 using Ecommerce.WebApi.Entities;
 using Ecommerce.WebApi.Middleware;
+using Ecommerce.WebApi.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ecommerce.WebApi.Business
@@ -10,19 +11,39 @@ namespace Ecommerce.WebApi.Business
     {
         private AppDbContext _db;
         private IConfiguration _config;
+        private EmailService _email;
         private string folder;
 
-        public OrderBusiness(AppDbContext db, IConfiguration config)
+        public OrderBusiness(AppDbContext db, IConfiguration config, EmailService email)
         {
             _db = db;
             _config = config;
+            _email = email;
             folder = _config["ImageSettings:ProductsFolder"]!;
         }
 
-        public async Task<int> Create(CreateOrderRequest req, int userId)
+        public async Task<CreateOrderResponse> Create(CreateOrderRequest req, int userId)
         {
             if (req.details is null || !req.details.Any())
                 throw new BusinessException("El carrito está vacío.");
+
+            // Solo existe pago contra entrega; otros métodos llegarán en versiones futuras.
+            if (req.paymentMethod != PaymentMethods.CashOnDelivery)
+                throw new BusinessException("Método de pago no disponible.");
+
+            var deliveryName = (req.deliveryName ?? "").Trim();
+            var deliveryPhone = (req.deliveryPhone ?? "").Trim();
+            var deliveryAddress = (req.deliveryAddress ?? "").Trim();
+            var notes = string.IsNullOrWhiteSpace(req.notes) ? null : req.notes.Trim();
+
+            if (deliveryName.Length < 2 || deliveryName.Length > 150)
+                throw new BusinessException("Ingresa el nombre completo de quien recibe.");
+            if (!System.Text.RegularExpressions.Regex.IsMatch(deliveryPhone, @"^[0-9+()\-\s]{7,20}$"))
+                throw new BusinessException("Ingresa un teléfono válido (7 a 20 dígitos).");
+            if (deliveryAddress.Length < 5 || deliveryAddress.Length > 250)
+                throw new BusinessException("Ingresa la dirección de entrega (mínimo 5 caracteres).");
+            if (notes is not null && notes.Length > 500)
+                throw new BusinessException("Las observaciones no pueden superar 500 caracteres.");
 
             // Une líneas repetidas del mismo producto y valida cantidades.
             var lines = req.details
@@ -71,6 +92,12 @@ namespace Ecommerce.WebApi.Business
             var order = new Order
             {
                 UserId = userId,
+                PaymentMethod = PaymentMethods.CashOnDelivery,
+                Status = "Pendiente",
+                DeliveryName = deliveryName,
+                DeliveryPhone = deliveryPhone,
+                DeliveryAddress = deliveryAddress,
+                Notes = notes,
                 TotalAmount = details.Sum(d => d.UnitPrice * d.Quantity),
                 OrderDetails = details
             };
@@ -79,7 +106,32 @@ namespace Ecommerce.WebApi.Business
             await _db.SaveChangesAsync();
             await tx.CommitAsync();
 
-            return order.OrderId;
+            // La compra ya está guardada. El recibo se manda aparte: si falla el correo,
+            // la orden sigue siendo válida. Se envía al correo registrado del usuario
+            // (leído de la base de datos), nunca a uno enviado por el navegador.
+            var receiptQueued = false;
+            var buyer = await _db.Users.AsNoTracking()
+                .Where(u => u.UserId == userId)
+                .Select(u => new { u.FullName, u.Email })
+                .FirstOrDefaultAsync();
+
+            if (buyer is not null && _email.IsConfigured)
+            {
+                _email.QueueReceipt(new ReceiptData(
+                    order.OrderId,
+                    order.OrderDate == default ? DateTime.Now : order.OrderDate,
+                    buyer.FullName,
+                    buyer.Email,
+                    order.TotalAmount,
+                    details.Select(d => new ReceiptLine(products[d.ProductId].Name, d.Quantity, d.UnitPrice)).ToList(),
+                    deliveryName,
+                    deliveryPhone,
+                    deliveryAddress,
+                    notes));
+                receiptQueued = true;
+            }
+
+            return new CreateOrderResponse(order.OrderId, receiptQueued);
         }
 
         /// <summary>Admin: todas las órdenes. Cliente: solo las suyas.</summary>
@@ -97,6 +149,12 @@ namespace Ecommerce.WebApi.Business
                     o.OrderDate.ToString("dd-MM-yyyy HH:mm:ss"),
                     o.TotalAmount,
                     o.User != null ? o.User.FullName : "Sin registro",
+                    o.PaymentMethod,
+                    o.Status,
+                    o.DeliveryName,
+                    o.DeliveryPhone,
+                    o.DeliveryAddress,
+                    o.Notes,
                     o.OrderDetails.Select(od => new GetOrderDetailResponse(
                         $"{serverurl}/{folder}/{od.Product.Image}",
                         od.Product.Name,
