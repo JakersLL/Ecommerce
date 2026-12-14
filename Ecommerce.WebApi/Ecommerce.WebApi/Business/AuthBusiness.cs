@@ -77,23 +77,21 @@ namespace Ecommerce.WebApi.Business
             return BuildResponse(user, user.Role.Name);
         }
 
-        public string HashPassword(User user, string password) => _hasher.HashPassword(user, password);
-
         private AuthResponse BuildResponse(User user, string roleName)
         {
             var (token, expiresAt) = _tokens.Create(user, roleName);
             return new AuthResponse(token, expiresAt, user.UserId, user.FullName, user.Email, roleName);
         }
 
-        private static string NormalizeEmail(string? email) => (email ?? "").Trim().ToLowerInvariant();
+        public static string NormalizeEmail(string? email) => (email ?? "").Trim().ToLowerInvariant();
 
-        private static bool IsValidEmail(string email)
+        public static bool IsValidEmail(string email)
         {
             if (email.Length == 0 || email.Length > 256) return false;
             return MailAddress.TryCreate(email, out var parsed) && parsed.Address == email;
         }
 
-        private static void ValidatePassword(string password)
+        public static void ValidatePassword(string password)
         {
             if (password.Length < 8)
                 throw new BusinessException("La contraseña debe tener al menos 8 caracteres.");

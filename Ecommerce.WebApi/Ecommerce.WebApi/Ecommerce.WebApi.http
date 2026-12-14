@@ -1,38 +1,85 @@
 @Ecommerce.WebApi_HostAddress = http://localhost:5109
 
-GET {{Ecommerce.WebApi_HostAddress}}/weatherforecast/
-Accept: application/json
+### ---------------------------------------------------------------
+### Pruebas manuales de la API (extensión REST Client / Visual Studio)
+### 1) Ejecuta "login" y copia el valor "token" de la respuesta
+### 2) Pégalo en la variable @token
+### ---------------------------------------------------------------
+@token = PEGA_AQUI_EL_TOKEN
+
+### Registro de un cliente
+POST {{Ecommerce.WebApi_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Cliente Prueba",
+  "email": "cliente@example.com",
+  "password": "Clave12345"
+}
 
 ###
 
+### Login (devuelve el token JWT)
+POST {{Ecommerce.WebApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@mitienda.com",
+  "password": "LA_CLAVE_DE_AdminSeed:Password"
+}
+
+###
+
+### Categorías (público)
 GET {{Ecommerce.WebApi_HostAddress}}/api/category/getAll
 
 ###
 
-POST {{Ecommerce.WebApi_HostAddress}}/api/product/create
+### Productos (público). categoryId=0 trae todos
+GET {{Ecommerce.WebApi_HostAddress}}/api/product/getAll?categoryId=0
 
 ###
 
-GET {{Ecommerce.WebApi_HostAddress}}/api/product/getAll
-
-###
-
+### Crear orden: el servidor calcula precios y total; solo se envía producto y cantidad
 POST {{Ecommerce.WebApi_HostAddress}}/api/order/create
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
-# {
-#   "totalAmount": 2500,
-#   "details": [
-#     {
-#       "productId": 1,
-#       "quantity": 10,
-#       "unitPrice": 2500
-#     }
-#   ]
-# }
+{
+  "details": [
+    { "productId": 1, "quantity": 2 }
+  ],
+  "paymentMethod": "ContraEntrega",
+  "deliveryName": "Cliente Prueba",
+  "deliveryPhone": "3001234567",
+  "deliveryAddress": "Cra 10 # 23-45",
+  "notes": "Entregar en portería"
+}
 
 ###
 
+### Órdenes (cliente: las suyas; admin: todas)
 GET {{Ecommerce.WebApi_HostAddress}}/api/order/getAll
+Authorization: Bearer {{token}}
+
+###
+
+### Cambiar estado de una orden (solo admin): Pendiente | En camino | Entregado | Cancelado
+PUT {{Ecommerce.WebApi_HostAddress}}/api/order/1/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "status": "En camino" }
+
+###
+
+### Administración (solo admin)
+GET {{Ecommerce.WebApi_HostAddress}}/api/admin/users
+Authorization: Bearer {{token}}
+
+###
+
+GET {{Ecommerce.WebApi_HostAddress}}/api/admin/roles
+Authorization: Bearer {{token}}
 
 ###

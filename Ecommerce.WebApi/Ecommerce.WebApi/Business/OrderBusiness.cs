@@ -134,6 +134,44 @@ namespace Ecommerce.WebApi.Business
             return new CreateOrderResponse(order.OrderId, receiptQueued);
         }
 
+        public static readonly string[] Statuses = ["Pendiente", "En camino", "Entregado", "Cancelado"];
+
+        /// <summary>
+        /// Cambia el estado de un pedido. "Entregado" y "Cancelado" son finales.
+        /// Al cancelar, las unidades vuelven al inventario.
+        /// </summary>
+        public async Task UpdateStatus(int orderId, string status)
+        {
+            if (!Statuses.Contains(status))
+                throw new BusinessException("Estado no válido.");
+
+            var order = await _db.Orders.Include(o => o.OrderDetails).FirstOrDefaultAsync(o => o.OrderId == orderId)
+                ?? throw new BusinessException("La orden no existe.", StatusCodes.Status404NotFound);
+
+            if (order.Status == status) return;
+
+            if (order.Status == "Entregado" || order.Status == "Cancelado")
+                throw new BusinessException($"La orden ya está {order.Status.ToLower()} y no se puede modificar.", StatusCodes.Status409Conflict);
+
+            await using var tx = await _db.Database.BeginTransactionAsync();
+
+            if (status == "Cancelado")
+            {
+                foreach (var detail in order.OrderDetails)
+                {
+                    var qty = detail.Quantity;
+                    var productId = detail.ProductId;
+                    await _db.Products
+                        .Where(p => p.ProductId == productId)
+                        .ExecuteUpdateAsync(s => s.SetProperty(p => p.StockQuantity, p => p.StockQuantity + qty));
+                }
+            }
+
+            order.Status = status;
+            await _db.SaveChangesAsync();
+            await tx.CommitAsync();
+        }
+
         /// <summary>Admin: todas las órdenes. Cliente: solo las suyas.</summary>
         public async Task<IEnumerable<GetOrderResponse>> GetAll(string serverurl, int userId, bool isAdmin)
         {

@@ -22,6 +22,8 @@ builder.Services.AddScoped<CategoryBusiness>();
 builder.Services.AddScoped<ProductBusiness>();
 builder.Services.AddScoped<OrderBusiness>();
 builder.Services.AddScoped<AuthBusiness>();
+builder.Services.AddScoped<UserBusiness>();
+builder.Services.AddScoped<RoleBusiness>();
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddSingleton<EmailService>();
 

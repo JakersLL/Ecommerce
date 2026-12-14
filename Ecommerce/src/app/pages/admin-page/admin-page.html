@@ -1,0 +1,195 @@
+<div class="admin-layout">
+
+    <!-- Menú lateral -->
+    <nav class="admin-nav">
+        <h2>Panel de administración</h2>
+        <a routerLink="/newproduct"><mat-icon>inventory_2</mat-icon> Productos</a>
+        <a routerLink="/purchase"><mat-icon>shopping_cart</mat-icon> Pedidos</a>
+        <a routerLink="/admin" class="active"><mat-icon>group</mat-icon> Usuarios</a>
+    </nav>
+
+    <section class="admin-content">
+
+        <h1>Gestión de usuarios</h1>
+        <p class="admin-subtitle">Administra los usuarios del sistema y sus roles.</p>
+
+        <mat-tab-group animationDuration="0ms">
+
+            <!-- ============ USUARIOS ============ -->
+            <mat-tab label="Usuarios">
+                <div class="tab-body">
+
+                    <div class="table-scroll">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Nombre</th>
+                                    <th>Correo</th>
+                                    <th>Rol</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (user of users(); track user.userId) {
+                                <tr>
+                                    <td>{{ user.userId }}</td>
+                                    <td>{{ user.fullName }}</td>
+                                    <td>{{ user.email }}</td>
+                                    <td><span class="chip" [class.chip--admin]="user.role === 'Admin'">{{ user.role }}</span></td>
+                                    <td>
+                                        <span class="chip" [class.chip--ok]="user.isActive" [class.chip--off]="!user.isActive">
+                                            {{ user.isActive ? 'Activo' : 'Inactivo' }}
+                                        </span>
+                                    </td>
+                                    <td class="actions">
+                                        <button mat-icon-button type="button" aria-label="Editar" (click)="startEdit(user)">
+                                            <mat-icon>edit</mat-icon>
+                                        </button>
+                                        <button mat-icon-button type="button" aria-label="Eliminar"
+                                            [disabled]="user.userId === auth.user()?.userId" (click)="deleteUser(user)">
+                                            <mat-icon>delete</mat-icon>
+                                        </button>
+                                    </td>
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <mat-card class="form-card">
+                        <mat-card-header>
+                            <mat-card-title>
+                                <mat-icon class="title-icon">{{ isEditing() ? 'edit' : 'person_add' }}</mat-icon>
+                                {{ isEditing() ? 'Editar usuario' : 'Crear usuario' }}
+                            </mat-card-title>
+                        </mat-card-header>
+                        <mat-card-content>
+                            <form class="admin-form" novalidate (submit)="saveUser($event)">
+
+                                <mat-form-field appearance="outline">
+                                    <mat-label>Nombre completo</mat-label>
+                                    <input matInput [formField]="userForm.fullName">
+                                </mat-form-field>
+
+                                <mat-form-field appearance="outline">
+                                    <mat-label>Correo electrónico</mat-label>
+                                    <input matInput type="email" [formField]="userForm.email">
+                                </mat-form-field>
+
+                                <mat-form-field appearance="outline">
+                                    <mat-label>{{ isEditing() ? 'Nueva contraseña (opcional)' : 'Contraseña' }}</mat-label>
+                                    <input matInput [type]="hidePassword() ? 'password' : 'text'" autocomplete="new-password"
+                                        [formField]="userForm.password">
+                                    <button mat-icon-button matSuffix type="button" aria-label="Mostrar u ocultar contraseña"
+                                        (click)="hidePassword.set(!hidePassword())">
+                                        <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+                                    </button>
+                                </mat-form-field>
+
+                                <mat-form-field appearance="outline">
+                                    <mat-label>Rol</mat-label>
+                                    <mat-select [value]="userRoleId()" (selectionChange)="userRoleId.set($event.value)">
+                                        @for (role of roles(); track role.roleId) {
+                                        <mat-option [value]="role.roleId">{{ role.name }}</mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+
+                                <mat-slide-toggle [checked]="userActive()" (change)="userActive.set($event.checked)">
+                                    Usuario activo
+                                </mat-slide-toggle>
+
+                                @if (userError()) {
+                                <p class="admin-error" role="alert">{{ userError() }}</p>
+                                }
+
+                                <div class="form-buttons">
+                                    <button mat-stroked-button type="button" (click)="resetUserForm()">
+                                        <mat-icon>close</mat-icon> {{ isEditing() ? 'Cancelar' : 'Limpiar' }}
+                                    </button>
+                                    <button mat-flat-button type="submit">
+                                        <mat-icon>{{ isEditing() ? 'save' : 'person_add' }}</mat-icon>
+                                        {{ isEditing() ? 'Guardar cambios' : 'Crear usuario' }}
+                                    </button>
+                                </div>
+                            </form>
+                        </mat-card-content>
+                    </mat-card>
+                </div>
+            </mat-tab>
+
+            <!-- ============ ROLES ============ -->
+            <mat-tab label="Roles">
+                <div class="tab-body">
+
+                    <div class="table-scroll">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Rol</th>
+                                    <th>Descripción</th>
+                                    <th>Usuarios</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (role of roles(); track role.roleId) {
+                                <tr>
+                                    <td>{{ role.roleId }}</td>
+                                    <td><span class="chip" [class.chip--admin]="role.name === 'Admin'">{{ role.name }}</span></td>
+                                    <td>{{ role.description }}</td>
+                                    <td>{{ role.userCount }}</td>
+                                    <td class="actions">
+                                        <button mat-icon-button type="button" aria-label="Eliminar"
+                                            [disabled]="role.isSystem" (click)="deleteRole(role)">
+                                            <mat-icon>delete</mat-icon>
+                                        </button>
+                                    </td>
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="role-note">
+                        <mat-icon>info</mat-icon>
+                        Los permisos los definen los roles <strong>Admin</strong> y <strong>Cliente</strong>. Un rol nuevo sirve
+                        para clasificar usuarios, pero tiene los mismos permisos que un Cliente.
+                    </p>
+
+                    <mat-card class="form-card">
+                        <mat-card-header>
+                            <mat-card-title><mat-icon class="title-icon">shield</mat-icon> Crear rol</mat-card-title>
+                        </mat-card-header>
+                        <mat-card-content>
+                            <form class="admin-form" novalidate (submit)="saveRole($event)">
+                                <mat-form-field appearance="outline">
+                                    <mat-label>Nombre del rol</mat-label>
+                                    <input matInput [formField]="roleForm.name">
+                                </mat-form-field>
+
+                                <mat-form-field appearance="outline">
+                                    <mat-label>Descripción</mat-label>
+                                    <textarea matInput rows="2" [formField]="roleForm.description"></textarea>
+                                </mat-form-field>
+
+                                @if (roleError()) {
+                                <p class="admin-error" role="alert">{{ roleError() }}</p>
+                                }
+
+                                <div class="form-buttons">
+                                    <button mat-flat-button type="submit">
+                                        <mat-icon>add</mat-icon> Crear rol
+                                    </button>
+                                </div>
+                            </form>
+                        </mat-card-content>
+                    </mat-card>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </section>
+</div>

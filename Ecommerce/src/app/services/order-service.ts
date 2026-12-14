@@ -14,6 +14,9 @@ export class OrderService {
             return this.http.post<CreateOrderResponse>(`${this.endpoint}/create`, request);
     
         }
+        updateStatus(orderId: number, status: string): Observable<void> {
+                return this.http.put<void>(`${this.endpoint}/${orderId}/status`, { status });
+        }
         getAll(): Observable<GetOrderResponse[]> {
                 return this.http.get<GetOrderResponse[]>(`${this.endpoint}/getAll`)
         }

@@ -89,17 +89,17 @@ namespace Ecommerce.WebApi.Services
             {
                 rows.Append($@"
         <tr>
-          <td style=""padding:8px;border-bottom:1px solid #eee"">{E(l.ProductName)}</td>
-          <td style=""padding:8px;border-bottom:1px solid #eee;text-align:center"">{l.Quantity}</td>
-          <td style=""padding:8px;border-bottom:1px solid #eee;text-align:right"">{Money(l.UnitPrice)}</td>
-          <td style=""padding:8px;border-bottom:1px solid #eee;text-align:right"">{Money(l.UnitPrice * l.Quantity)}</td>
+          <td style=""padding:6px 4px;border-bottom:1px solid #eee"">{E(l.ProductName)}</td>
+          <td style=""padding:6px 4px;border-bottom:1px solid #eee;text-align:center"">{l.Quantity}</td>
+          <td style=""padding:6px 4px;border-bottom:1px solid #eee;text-align:right"">{Money(l.UnitPrice)}</td>
+          <td style=""padding:6px 4px;border-bottom:1px solid #eee;text-align:right"">{Money(l.UnitPrice * l.Quantity)}</td>
         </tr>");
             }
 
             return $@"<!DOCTYPE html>
 <html lang=""es"">
-<body style=""margin:0;padding:24px;background:#f4f6f8;font-family:Arial,Helvetica,sans-serif;color:#222"">
-  <div style=""max-width:560px;margin:0 auto;background:#fff;border-radius:8px;padding:24px"">
+<body style=""margin:0;padding:12px;background:#f4f6f8;font-family:Arial,Helvetica,sans-serif;color:#222"">
+  <div style=""max-width:560px;margin:0 auto;background:#fff;border-radius:8px;padding:16px"">
     <h1 style=""margin:0 0 4px;font-size:22px;color:#0b5cbf"">Mi Tienda</h1>
     <p style=""margin:0 0 20px;color:#666"">Recibo de compra</p>
 
@@ -110,13 +110,13 @@ namespace Ecommerce.WebApi.Services
       Fecha: {d.Date.ToString("dd-MM-yyyy HH:mm", Co)}
     </p>
 
-    <table style=""width:100%;border-collapse:collapse;font-size:14px"">
+    <table style=""width:100%;border-collapse:collapse;font-size:13px;table-layout:auto"">
       <thead>
         <tr style=""background:#f0f4fa"">
-          <th style=""padding:8px;text-align:left"">Producto</th>
-          <th style=""padding:8px"">Cant.</th>
-          <th style=""padding:8px;text-align:right"">Precio</th>
-          <th style=""padding:8px;text-align:right"">Subtotal</th>
+          <th style=""padding:6px 4px;text-align:left"">Producto</th>
+          <th style=""padding:6px 4px"">Cant.</th>
+          <th style=""padding:6px 4px;text-align:right"">Precio</th>
+          <th style=""padding:6px 4px;text-align:right"">Subtotal</th>
         </tr>
       </thead>
       <tbody>{rows}

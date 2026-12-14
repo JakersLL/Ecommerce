@@ -6,6 +6,7 @@ import { PurchasePage } from './pages/purchase-page/purchase-page';
 import { NewProductPage } from './pages/new-product-page/new-product-page';
 import { LoginPage } from './pages/login-page/login-page';
 import { RegisterPage } from './pages/register-page/register-page';
+import { AdminPage } from './pages/admin-page/admin-page';
 import { CheckoutPage } from './pages/checkout-page/checkout-page';
 import { adminGuard, authGuard } from './guards/auth.guard';
 
@@ -20,6 +21,7 @@ export const routes: Routes = [
             {path: 'login',component:LoginPage,},
             {path: 'register',component:RegisterPage,},
             {path: 'purchase',component:PurchasePage, canActivate:[authGuard],},
+            {path: 'admin',component:AdminPage, canActivate:[adminGuard],},
             {path: 'newproduct',component:NewProductPage, canActivate:[adminGuard],},
             {path: '**', redirectTo: ''},
         ]

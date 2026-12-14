@@ -18,6 +18,16 @@ namespace Ecommerce.WebApi.Controllers
             return Ok(await _service.Create(request, User.GetUserId()));
         }
 
+        // Solo el administrador cambia el estado de un pedido.
+        [HttpPut]
+        [Route("{orderId:int}/status")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> UpdateStatus(int orderId, [FromBody] UpdateOrderStatusRequest request)
+        {
+            await _service.UpdateStatus(orderId, request.status);
+            return NoContent();
+        }
+
         // Admin: todas las órdenes. Cliente: solo las suyas (se filtra por el token).
         [HttpGet]
         [Route("getAll")]

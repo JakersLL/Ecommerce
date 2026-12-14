@@ -47,7 +47,18 @@
 
                 <div class="purchase-delivery">
                     <p><strong>Pago:</strong> {{ order.paymentMethod === 'ContraEntrega' ? 'Contra entrega (efectivo)' : order.paymentMethod }}
-                        · <strong>Estado:</strong> {{ order.status }}</p>
+                        · <strong>Estado:</strong> <span class="status-chip status-chip--{{ order.status === 'En camino' ? 'camino' : order.status.toLowerCase() }}">{{ order.status }}</span></p>
+                    @if (auth.isAdmin()) {
+                    <div class="status-admin">
+                        <label>Cambiar estado:</label>
+                        <mat-select class="status-select" [value]="order.status" [disabled]="isFinal(order.status)"
+                            (selectionChange)="changeStatus(order, $event.value)">
+                            @for (s of statuses; track s) {
+                            <mat-option [value]="s">{{ s }}</mat-option>
+                            }
+                        </mat-select>
+                    </div>
+                    }
                     @if (order.deliveryAddress) {
                     <p><strong>Entrega para:</strong> {{ order.deliveryName }} · {{ order.deliveryPhone }}</p>
                     <p><strong>Dirección:</strong> {{ order.deliveryAddress }}</p>

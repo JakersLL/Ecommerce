@@ -348,3 +348,47 @@
         margin: 4px 0;
     }
 }
+
+.status-chip {
+    display: inline-block;
+    padding: 1px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #fff3cd;
+    color: #7a5b00;
+
+    &--camino {
+        background: #dbeafe;
+        color: #1e4f9c;
+    }
+
+    &--entregado {
+        background: #dcf3e0;
+        color: #1e6b2c;
+    }
+
+    &--cancelado {
+        background: #fde2e0;
+        color: #9c2a22;
+    }
+}
+
+.status-admin {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0 4px;
+
+    label {
+        font-size: 13px;
+    }
+
+    .status-select {
+        width: 160px;
+        padding: 4px 10px;
+        border: 1px solid #c9d2e0;
+        border-radius: 6px;
+        background: #fff;
+    }
+}
